@@ -1,0 +1,15 @@
+# Archivos a ignorar en el build de Docker
+target/
+*.class
+*.jar
+*.war
+!target/*.war
+.idea/
+*.iml
+.vscode/
+.git/
+.gitignore
+*.md
+docker-compose.yml
+Dockerfile
+.dockerignore

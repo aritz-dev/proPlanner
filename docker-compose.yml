@@ -1,0 +1,46 @@
+services:
+  # MySQL Database
+  mysql:
+    image: mysql:8.0
+    container_name: proplanner-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: proplanner
+      MYSQL_USER: proplanner
+      MYSQL_PASSWORD: proplanner123
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - proplanner-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  # Spring Boot Application
+  app:
+    build: .
+    container_name: proplanner-app
+    restart: unless-stopped
+    ports:
+      - "8081:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/proplanner?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: proplanner
+      SPRING_DATASOURCE_PASSWORD: proplanner123
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - proplanner-network
+
+volumes:
+  mysql_data:
+    driver: local
+
+networks:
+  proplanner-network:
+    driver: bridge
